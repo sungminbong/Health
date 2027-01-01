@@ -63,6 +63,7 @@ th{background:#F4F5F7;padding:5px 2px}td{text-align:center;padding:4px 2px;borde
 <body>
 <div id="app">
  <div class="top"><h1>건강 관리</h1><span id="today"></span></div>
+ <button id="ins" onclick="install()" style="height:46px;flex:none;border:0;border-radius:14px;background:#5B3FB5;color:#fff;font-size:15px;font-weight:700">앱 설치하기</button>
  <div class="row">
   <button class="big" style="background:#FDECEA;color:#B42318" onclick="saveBP()">
    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.6a5 5 0 0 0-8.8-2.9 5 5 0 0 0-8.8 2.9c0 5.2 8.8 10.4 8.8 10.4s8.8-5.2 8.8-10.4z"/><path d="M6.5 12h3l1.5-3 2.5 6 1.5-3h2.5"/></svg>
@@ -211,6 +212,19 @@ function chk(){
   const a=due[due.length-1];
   const msg=a.at+' 탄수화물 섭취 후 '+(a.min||25)+'분이 지났습니다.'+(a.i?' ('+a.i+'/4)':'');
   ring(msg);popup('<h2>탄수화물 알림</h2><p style="margin:8px 0 0;font-size:14px;line-height:1.6">'+msg+'</p>')}
+
+let ip=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone)$('ins').style.display='none';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
+addEventListener('appinstalled',()=>{$('ins').style.display='none'});
+async function install(){
+  if(ip){ip.prompt();await ip.userChoice;ip=null;return}
+  const u=navigator.userAgent;
+  const msg=/KAKAOTALK|NAVER|Instagram|FBAN|Line\//i.test(u)?'지금은 앱 안의 브라우저입니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 Chrome 또는 Safari로 열어주세요.'
+    :/iPhone|iPad/.test(u)?'Safari의 공유 버튼을 누른 뒤 "홈 화면에 추가"를 선택하세요.'
+    :'브라우저 메뉴(⋮)에서 "앱 설치" 또는 "홈 화면에 추가"를 선택하세요. 삼성 인터넷은 메뉴(≡)의 "현재 페이지 추가"에서 "홈 화면"을 선택합니다. 이미 설치했다면 홈 화면의 아이콘을 확인하세요.';
+  popup('<h2>앱 설치 방법</h2><p style="font-size:14px;line-height:1.6">'+msg+'</p>')}
 
 const nd=new Date();
 $('today').textContent=(nd.getMonth()+1)+'월 '+nd.getDate()+'일 '+DAYS[nd.getDay()]+'요일';
